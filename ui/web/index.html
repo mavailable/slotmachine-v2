@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine à Sous 5 Rouleaux</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #gold;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .game-area {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .info-panel {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #FFD700;
+        }
+
+        .status-display {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #FFD700;
+        }
+
+        .status-display h2 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+
+        .reels-container {
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .reel {
+            width: 120px;
+            height: 150px;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            border: 3px solid #333;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .reel.spinning {
+            animation: spin 0.1s linear infinite;
+        }
+
+        .reel.locked {
+            border-color: #FF6B6B;
+            background: linear-gradient(45deg, #FFE4E1, #FFC0CB);
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-20px); }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #FF6B6B, #FF5252);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .lock-controls {
+            display: none;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .lock-controls.visible {
+            display: flex;
+            justify-content: center;
+        }
+
+        .lock-btn {
+            width: 80px;
+            height: 40px;
+            font-size: 0.9em;
+            background: #666;
+            color: white;
+            border: 2px solid #999;
+        }
+
+        .lock-btn.active {
+            background: #FF6B6B;
+            border-color: #FF5252;
+        }
+
+        .credits-display {
+            font-size: 2em;
+            color: #FFD700;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .player-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .log {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #555;
+            border-radius: 5px;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+            margin-top: 20px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .log-info { background: rgba(0, 100, 255, 0.2); }
+        .log-success { background: rgba(0, 255, 0, 0.2); }
+        .log-warning { background: rgba(255, 165, 0, 0.2); }
+        .log-error { background: rgba(255, 0, 0, 0.2); }
+
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .connection-status.connected {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .connection-status.disconnected {
+            background: #FF6B6B;
+            color: white;
+        }
+
+        .win-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            animation: winPulse 2s ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes winPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+        }
+
+        .responsive {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .reels-container {
+                padding: 20px;
+            }
+            
+            .reel {
+                width: 80px;
+                height: 100px;
+                font-size: 2.5em;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">Déconnecté</div>
+
+    <div class="header">
+        <h1>🎰 Machine à Sous 5 Rouleaux</h1>
+    </div>
+
+    <div class="main-container responsive">
+        <div class="game-area">
+            <div class="status-display">
+                <h2 id="gameState">INIT</h2>
+                <p id="statusMessage">Initialisation...</p>
+            </div>
+
+            <div class="credits-display">
+                💰 <span id="credits">0</span> Crédits
+            </div>
+
+            <div class="reels-container">
+                <div class="reel" id="reel0">❓</div>
+                <div class="reel" id="reel1">❓</div>
+                <div class="reel" id="reel2">❓</div>
+                <div class="reel" id="reel3">❓</div>
+                <div class="reel" id="reel4">❓</div>
+            </div>
+
+            <div class="lock-controls" id="lockControls">
+                <button class="btn lock-btn" id="lock0" onclick="toggleLock(0)">Verrou 1</button>
+                <button class="btn lock-btn" id="lock1" onclick="toggleLock(1)">Verrou 2</button>
+                <button class="btn lock-btn" id="lock2" onclick="toggleLock(2)">Verrou 3</button>
+                <button class="btn lock-btn" id="lock3" onclick="toggleLock(3)">Verrou 4</button>
+                <button class="btn lock-btn" id="lock4" onclick="toggleLock(4)">Verrou 5</button>
+            </div>
+
+            <div class="controls">
+                <div class="button-group">
+                    <button class="btn btn-primary" id="startBtn" onclick="startSpin()">
+                        🎯 Démarrer
+                    </button>
+                    <button class="btn btn-secondary" id="lockBtn" onclick="setLocks()" style="display:none;">
+                        🔒 Valider Verrous
+                    </button>
+                    <button class="btn btn-danger" onclick="clearLocks()">
+                        ❌ Effacer Verrous
+                    </button>
+                </div>
+                
+                <div class="button-group" id="simControls" style="display:none;">
+                    <button class="btn btn-secondary" onclick="simulateRFID()">
+                        📡 Simuler RFID
+                    </button>
+                    <button class="btn btn-secondary" onclick="openLock()">
+                        🔓 Ouvrir Serrure
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="player-info">
+                <h3>👤 Joueur</h3>
+                <p><strong>UID:</strong> <span id="playerUID">Non connecté</span></p>
+                <p><strong>Coût/Spin:</strong> <span id="spinCost">50</span> crédits</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSpins">0</div>
+                    <div>Spins Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalWins">0</div>
+                    <div>Victoires</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalWinnings">0</div>
+                    <div>Gains Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="winRate">0%</div>
+                    <div>Taux Victoire</div>
+                </div>
+            </div>
+
+            <div class="log" id="logContainer">
+                <div class="log-entry log-info">Interface chargée</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

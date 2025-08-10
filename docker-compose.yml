@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  slotmachine:
+    build: .
+    ports:
+      - "8000:8000"  # API
+      - "3000:3000"  # Webapp
+    environment:
+      - SIMULATE=1
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - WEBAPP_HOST=0.0.0.0
+      - WEBAPP_PORT=3000
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+    restart: unless-stopped
+    command: ["python", "main.py", "both"]
+
+  # Service pour développement avec rechargement automatique
+  slotmachine-dev:
+    build: .
+    ports:
+      - "8001:8000"
+      - "3001:3000"
+    environment:
+      - SIMULATE=1
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - WEBAPP_HOST=0.0.0.0
+      - WEBAPP_PORT=3000
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - .:/app
+    command: ["python", "simulate.py"]
+    profiles:
+      - dev

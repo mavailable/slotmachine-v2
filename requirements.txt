@@ -1,0 +1,13 @@
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+websockets==12.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+PyYAML==6.0.1
+asyncio-mqtt==0.16.1
+pytest==7.4.3
+pytest-asyncio==0.21.1
+RPi.GPIO==0.7.1
+rpi_ws281x==5.0.0
+mfrc522==0.0.7
+spidev==3.6
